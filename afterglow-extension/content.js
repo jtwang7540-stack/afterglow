@@ -43,30 +43,6 @@
         art: image('[data-testid="now-playing-widget"] img')
       };
     }
-    if (host === 'music.youtube.com') {
-      return {
-        title: text('ytmusic-player-bar .title'),
-        artist: text('ytmusic-player-bar .byline a'),
-        art: image('ytmusic-player-bar img.image')
-      };
-    }
-    if (host === 'www.youtube.com') {
-      const id = new URLSearchParams(location.search).get('v');
-      return {
-        title: text('ytd-watch-metadata h1'),
-        artist: text('ytd-watch-metadata ytd-channel-name a'),
-        art: id ? `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg` : ''
-      };
-    }
-    if (/(^|\.)soundcloud\.com$/.test(host)) {
-      const cover = document.querySelector('.playbackSoundBadge__avatar span.sc-artwork');
-      const url = cover?.style.backgroundImage.match(/url\(["']?(.+?)["']?\)/)?.[1] || '';
-      return {
-        title: document.querySelector('.playbackSoundBadge__titleLink')?.title || '',
-        artist: text('.playbackSoundBadge__lightLink'),
-        art: url.replace(/-t\d+x\d+\./, '-t500x500.')
-      };
-    }
     return {};
   }
 
@@ -75,7 +51,7 @@
     const page = session?.title ? {} : readFromPage();
     const tabTitle = document.title
       .replace(/^\(\d+\)\s*/, '')
-      .replace(/\s+[-|–]\s+(YouTube|YouTube Music|SoundCloud|Spotify)$/i, '');
+      .replace(/\s+[-|–]\s+Spotify$/i, '');
     return {
       title: session?.title || page.title || tabTitle || location.hostname,
       artist: session?.artist || page.artist || '',

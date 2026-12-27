@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Afterglow",
-  "version": "4.16.0",
-  "description": "Themes every website with scenes and colors from the song playing in the Spotify app or a tab. Click the icon to turn it on or off.",
+  "version": "4.16.1",
+  "description": "Themes every website with scenes and colors from the song playing in Spotify. Click the icon to turn it on or off.",
   "minimum_chrome_version": "121",
   "permissions": ["alarms", "management", "offscreen", "scripting", "search", "storage"],
   "host_permissions": ["<all_urls>"],

@@ -22,8 +22,8 @@ cat > manifest.json <<'AFTERGLOW_FILE'
 {
   "manifest_version": 3,
   "name": "Afterglow",
-  "version": "4.16.0",
-  "description": "Themes every website with scenes and colors from the song playing in the Spotify app or a tab. Click the icon to turn it on or off.",
+  "version": "4.16.1",
+  "description": "Themes every website with scenes and colors from the song playing in Spotify. Click the icon to turn it on or off.",
   "minimum_chrome_version": "121",
   "permissions": ["alarms", "management", "offscreen", "scripting", "search", "storage"],
   "host_permissions": ["<all_urls>"],
@@ -35,7 +35,7 @@ AFTERGLOW_FILE
 
 cat > background.js <<'AFTERGLOW_FILE'
 // Afterglow service worker.
-// Finds what is playing (the Spotify desktop app first, then browser tabs),
+// Finds what is playing in Spotify (the desktop app or the web player),
 // turns its artwork into a palette, and saves it to chrome.storage.local.
 // Pages and the new tab page redraw whenever that storage changes. Chrome's own
 // frame is recolored through the companion theme in the frame folder.
@@ -1954,30 +1954,6 @@ cat > content.js <<'AFTERGLOW_FILE'
         art: image('[data-testid="now-playing-widget"] img')
       };
     }
-    if (host === 'music.youtube.com') {
-      return {
-        title: text('ytmusic-player-bar .title'),
-        artist: text('ytmusic-player-bar .byline a'),
-        art: image('ytmusic-player-bar img.image')
-      };
-    }
-    if (host === 'www.youtube.com') {
-      const id = new URLSearchParams(location.search).get('v');
-      return {
-        title: text('ytd-watch-metadata h1'),
-        artist: text('ytd-watch-metadata ytd-channel-name a'),
-        art: id ? `https://i.ytimg.com/vi/${encodeURIComponent(id)}/hqdefault.jpg` : ''
-      };
-    }
-    if (/(^|\.)soundcloud\.com$/.test(host)) {
-      const cover = document.querySelector('.playbackSoundBadge__avatar span.sc-artwork');
-      const url = cover?.style.backgroundImage.match(/url\(["']?(.+?)["']?\)/)?.[1] || '';
-      return {
-        title: document.querySelector('.playbackSoundBadge__titleLink')?.title || '',
-        artist: text('.playbackSoundBadge__lightLink'),
-        art: url.replace(/-t\d+x\d+\./, '-t500x500.')
-      };
-    }
     return {};
   }
 
@@ -1986,7 +1962,7 @@ cat > content.js <<'AFTERGLOW_FILE'
     const page = session?.title ? {} : readFromPage();
     const tabTitle = document.title
       .replace(/^\(\d+\)\s*/, '')
-      .replace(/\s+[-|–]\s+(YouTube|YouTube Music|SoundCloud|Spotify)$/i, '');
+      .replace(/\s+[-|–]\s+Spotify$/i, '');
     return {
       title: session?.title || page.title || tabTitle || location.hostname,
       artist: session?.artist || page.artist || '',

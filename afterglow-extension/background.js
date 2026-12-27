@@ -1,5 +1,5 @@
 // Afterglow service worker.
-// Finds what is playing (the Spotify desktop app first, then browser tabs),
+// Finds what is playing in Spotify (the desktop app or the web player),
 // turns its artwork into a palette, and saves it to chrome.storage.local.
 // Pages and the new tab page redraw whenever that storage changes. Chrome's own
 // frame is recolored through the companion theme in the frame folder.
