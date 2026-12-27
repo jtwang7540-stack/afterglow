@@ -1,0 +1,69 @@
+/* Page-level styling. It only applies while content.js has set
+   data-afterglow on <html>, so removing that one attribute undoes all of it.
+   The wash, neon frame and HUD live in a shadow root inside content.js. */
+
+/* The host adds no box and no stacking context, so the scene canvas can sit
+   behind the page and the art and card above it. */
+#afterglow-root { all: initial !important; display: contents !important; }
+@media print { #afterglow-root { display: none !important; } }
+
+/* The scene shows wherever the page has nothing painted on top of it. */
+html[data-afterglow] { background: var(--afterglow-bg) !important; }
+html[data-afterglow] > body { background: transparent !important; }
+html[data-afterglow="dark"] { color-scheme: dark !important; }
+html[data-afterglow="light"] { color-scheme: light !important; }
+
+/* Videos keep black around the picture, never the theme color. */
+html[data-afterglow] video:not([loop]) { background-color: #000 !important; }
+
+/* ---- cursor ---- */
+html[data-afterglow] { cursor: var(--afterglow-arrow) !important; }
+html[data-afterglow] :is(a[href], button, summary, select, label[for], [role="button"], [role="link"], [role="tab"], [role="menuitem"], input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"])):not(:disabled) {
+  cursor: var(--afterglow-pointer) !important;
+}
+html[data-afterglow] :is(textarea, [contenteditable="true"], [role="textbox"], input:not([type]), input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="tel"], [type="number"])):not(:disabled) {
+  cursor: var(--afterglow-text) !important;
+}
+
+/* ---- scrollbars and selection ---- */
+html[data-afterglow] {
+  scrollbar-color: var(--afterglow-primary) color-mix(in srgb, var(--afterglow-secondary) 30%, #14121a);
+}
+/* scrollbar-color is inherited. Resetting it here stops sites that hide the
+   scrollbars of inner panels from having them reappear. */
+html[data-afterglow] > body { scrollbar-color: auto; }
+html[data-afterglow] ::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--afterglow-primary), var(--afterglow-secondary)) !important;
+  border-radius: 8px !important;
+}
+html[data-afterglow]::selection,
+html[data-afterglow] ::selection {
+  background-color: var(--ag-btn) !important;
+  color: var(--ag-btnText) !important;
+}
+
+/* Marked and linked-to words wear the theme too. */
+html[data-afterglow] mark,
+html[data-afterglow] ::target-text { background-color: var(--ag-btn) !important; color: var(--ag-btnText) !important; }
+
+/* ---- controls ---- */
+html[data-afterglow] {
+  accent-color: var(--afterglow-primary);
+  caret-color: var(--afterglow-primary);
+}
+html[data-afterglow] :is(button, select, textarea, [role="button"], input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"])) {
+  border-radius: 14px !important;
+}
+html[data-afterglow] :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--afterglow-secondary) !important;
+  outline-offset: 2px !important;
+}
+
+/* A new song sweeps across the page in a circle. */
+html[data-ag-wipe]::view-transition { pointer-events: none; }
+html[data-ag-wipe]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html[data-ag-wipe]::view-transition-new(root) { animation: ag-wipe 1.1s cubic-bezier(.65, 0, .25, 1) both; mix-blend-mode: normal; }
+@keyframes ag-wipe {
+  from { clip-path: circle(0 at var(--ag-x) var(--ag-y)); }
+  to { clip-path: circle(150vmax at var(--ag-x) var(--ag-y)); }
+}
